@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  web-api:
+    build: .
+    ports:
+      - "5000:5000"
+    depends_on:
+      - redis
+    # SRE Principles: Resource constraints to prevent system overload
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 256M
+    # Automated health monitoring to ensure service availability
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    networks:
+      - monitor-network
+
+  redis:
+    # Using Alpine-based image for minimal security attack surface
+    image: "redis:alpine"
+    networks:
+      - monitor-network
+
+networks:
+  monitor-network:
+    driver: bridge
